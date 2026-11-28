@@ -546,7 +546,7 @@ impl Editor {
         }
         // Selection edges in screen points; tick labels near them are hidden.
         let edges = sel.map(|w| self.widget_rect(screen, w));
-        let near = |v: f32, a: f32, b: f32| (v - a).abs() < 22. || (v - b).abs() < 22.;
+        let near = |v: f32, a: f32, b: f32| (v - a).abs() < 28. || (v - b).abs() < 28.;
         let step = ruler_step(z);
         let minor = step / 5.;
         let font = FontId::proportional(9.5);
