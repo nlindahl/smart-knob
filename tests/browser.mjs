@@ -31,7 +31,7 @@ try {
   await page.keyboard.press('Control+y'); await page.waitForTimeout(200);
   assert.equal((await project()).views[0].widgets[2].x,moved);
   // Add a screen from the Layers panel and verify persistence across a reload.
-  await page.mouse.click(227,69); await page.waitForTimeout(200);
+  await page.mouse.click(227,112); await page.waitForTimeout(200);
   assert.equal((await project()).views.length,7);
   await page.reload(); await page.waitForFunction(() => !document.querySelector('#loading'));
   assert.equal((await project()).views.length,7);

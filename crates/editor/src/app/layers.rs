@@ -1,5 +1,5 @@
 //! Left sidebar: screens (views) as a layer tree with their widgets.
-use super::{Editor, Tab};
+use super::{Editor, Side, Tab};
 use crate::icons::{self, Icon};
 use crate::theme;
 use egui::{Color32, Pos2, Rect, Response, RichText, Sense, Ui, Vec2};
@@ -86,19 +86,28 @@ impl Editor {
             .inner_margin(egui::Margin::same(10))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                self.layer_tree(ui, ms);
+                theme::tabs(
+                    ui,
+                    &mut self.side,
+                    &[(Side::Layers, "Layers"), (Side::Assets, "Assets")],
+                );
+                ui.add_space(6.);
+                match self.side {
+                    Side::Layers => self.layer_tree(ui, ms),
+                    Side::Assets => self.assets(ui),
+                }
             });
     }
     fn layer_tree(&mut self, ui: &mut Ui, ms: u32) {
         ui.horizontal(|ui| {
             ui.label(
-                RichText::new("LAYERS")
+                RichText::new("SCREENS")
                     .font(theme::bold(10.5))
                     .extra_letter_spacing(0.6)
                     .color(theme::MUTED),
             );
             ui.label(
-                RichText::new(format!("{}/{MAX_VIEWS} screens", self.project.views.len()))
+                RichText::new(format!("{}/{MAX_VIEWS}", self.project.views.len()))
                     .size(10.5)
                     .color(theme::MUTED),
             );

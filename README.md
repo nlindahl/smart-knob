@@ -45,6 +45,7 @@ Open **http://localhost:8080**. The editor is laid out like a design tool:
 
 - **Toolbar**: the project menu (new, import/export JSON, export bundle), drawing tools in the centre, history, undo/redo, **▶ Simulate**, the device status chip, and the zoom level.
 - **Layers** (left): each screen (view) with its widgets listed front-most first. Click to select; right-click for start screen, duplicate, reorder, copy, and delete.
+- **Assets** (left): ready-made components (gauge, big value, title, progress bar, status dot, card) and your own, saved from the selected widget or a whole screen and kept in the browser for every project; the project's colors and saved swatches, which apply to the selected widget or the screen background; and the three built-in font sizes with how many text widgets use each.
 - **Canvas** (centre): the 240 × 240 display at up to 1200% with rulers, the LVGL render, selection handles, and pink smart guides that snap to the display's edges and centre and to other widgets. A pixel grid appears from 600%.
 - **Inspector** (right): **Design** (size, position, alignment, color, text, stacking), **Events** (what short and long presses open), **Knob** (motor feedback and LED ring), and **Device** (USB).
 
