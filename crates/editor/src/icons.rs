@@ -19,6 +19,8 @@ pub enum Icon {
     Redo,
     Plus,
     Duplicate,
+    History,
+    Close,
     Screen,
     Star,
     Menu,
@@ -142,6 +144,19 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
         Icon::Plus => {
             line(&[(8., 3.5), (8., 12.5)]);
             line(&[(3.5, 8.), (12.5, 8.)]);
+        }
+        Icon::History => {
+            // Clock face with a counter-clockwise arrow tail.
+            p.add(Shape::line(
+                arc_points(at(8.5, 8.5), 5.5 * s, -PI * 0.9, PI * 0.85),
+                st,
+            ));
+            line(&[(2.2, 4.8), (3.2, 7.6), (5.8, 6.4)]);
+            line(&[(8.5, 5.2), (8.5, 8.8), (11., 10.3)]);
+        }
+        Icon::Close => {
+            line(&[(4., 4.), (12., 12.)]);
+            line(&[(12., 4.), (4., 12.)]);
         }
         Icon::Duplicate => {
             p.rect_stroke(r(5.5, 5.5, 13., 13.), 1.5 * s, st, egui::StrokeKind::Middle);

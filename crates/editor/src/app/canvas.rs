@@ -349,7 +349,7 @@ impl Editor {
                 // Released (or lost) the pointer: one undo step per gesture.
                 self.gesture = None;
                 if let Some(before) = self.press_snapshot.take() {
-                    self.checkpoint(before);
+                    self.record(before, false);
                     self.committed = true;
                 }
             }
