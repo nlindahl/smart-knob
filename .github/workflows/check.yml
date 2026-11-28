@@ -25,6 +25,9 @@ jobs:
         with:
           toolchain: "1.99.0"
           targets: wasm32-unknown-unknown
+          # rust-toolchain.toml asks for these; installing them here avoids
+          # rustup adding them mid-job, which fails with a cargo-fmt conflict.
+          components: rustfmt, clippy
       - uses: actions/cache@v6.1.0
         with:
           path: |
