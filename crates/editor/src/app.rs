@@ -3,6 +3,7 @@ use crate::theme;
 use egui::{Align, Color32, Layout, RichText, UiBuilder, Vec2, vec2};
 use view_model::{MAX_VIEWS, MAX_WIDGETS, Project, View, Widget, WidgetKind};
 
+mod assets;
 mod canvas;
 mod history;
 mod inspector;
@@ -24,6 +25,13 @@ enum Tab {
     Events,
     Knob,
     Device,
+}
+
+/// Left sidebar tabs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Side {
+    Layers,
+    Assets,
 }
 
 /// A pointer gesture in progress on the canvas or simulator.
@@ -99,6 +107,8 @@ pub struct Editor {
     show_history: bool,
     checkpoints: Vec<history::Checkpoint>,
     checkpoint_name: String,
+    side: Side,
+    library: assets::Library,
     /// Mirror edits to the connected device and follow its state.
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     live: bool,
@@ -155,6 +165,8 @@ impl Default for Editor {
             show_history: false,
             checkpoints: vec![],
             checkpoint_name: String::new(),
+            side: Side::Layers,
+            library: assets::Library::default(),
             live: true,
             live_active: false,
             device_view: 0,
@@ -177,6 +189,7 @@ impl Editor {
         }
         app.detent_text = detent_text(&app.project.views[0]);
         app.load_checkpoints();
+        app.load_library();
         app
     }
     fn say(&mut self, ctx: &egui::Context, text: impl Into<String>) {
@@ -824,9 +837,11 @@ mod tests {
     fn ui_can_render_without_browser() {
         let ctx = egui::Context::default();
         let mut e = Editor::new(&ctx);
-        for (simulate, history) in [(false, false), (true, true)] {
+        for (simulate, history, side) in [(false, false, Side::Layers), (true, true, Side::Assets)]
+        {
             e.simulate = simulate;
             e.show_history = history;
+            e.side = side;
             for tab in [Tab::Design, Tab::Events, Tab::Knob, Tab::Device] {
                 e.tab = tab;
                 e.selected = Some(0);
