@@ -7,3 +7,5 @@ External dependencies are fetched through west/Cargo and retain their notices an
 The prebuilt browser artifacts include LVGL and Rust dependencies. Source and rebuilding instructions are supplied alongside them.
 
 The browser installer bundles ESP Web Tools 10.4.0 (Apache-2.0) and its prebundled dependencies, including esptool-js, Lit, Material Web, and Improv Serial. `web/package-lock.json` pins the npm distribution. `scripts/build-installer.py` copies the package's browser modules and dependency notices into `web/dist/esp-web-tools/`; Pages retains those notices alongside the installer.
+
+The browser editor embeds the Latin subset of the [Inter](https://github.com/rsms/inter) typeface (Regular and SemiBold, from the `@fontsource/inter` 5.2.8 distribution, converted to TrueType) under the SIL Open Font License 1.1; the license is in `crates/editor/fonts/OFL.txt`.

@@ -4,57 +4,109 @@ use egui::{
     Stroke, TextStyle, Ui, Vec2, epaint::Mesh,
 };
 
-pub const BG: Color32 = Color32::from_rgb(9, 12, 20);
-pub const PANEL: Color32 = Color32::from_rgb(13, 18, 30);
-pub const CARD: Color32 = Color32::from_rgb(19, 26, 41);
-pub const CARD_HI: Color32 = Color32::from_rgb(27, 36, 56);
-pub const BORDER: Color32 = Color32::from_rgb(36, 48, 73);
-pub const TEXT: Color32 = Color32::from_rgb(230, 235, 245);
-pub const MUTED: Color32 = Color32::from_rgb(138, 150, 173);
-/// Brand teal, also the firmware's default arc/LED color.
-pub const ACCENT: Color32 = Color32::from_rgb(45, 226, 180);
-pub const ACCENT_2: Color32 = Color32::from_rgb(139, 92, 246);
-pub const DANGER: Color32 = Color32::from_rgb(240, 93, 108);
-pub const WARN: Color32 = Color32::from_rgb(245, 184, 74);
+/// Workspace behind the canvas.
+pub const BG: Color32 = Color32::from_rgb(7, 9, 12);
+/// Side and top panels.
+pub const PANEL: Color32 = Color32::from_rgb(12, 16, 22);
+/// Inputs, rows and grouped content.
+pub const CARD: Color32 = Color32::from_rgb(20, 26, 34);
+pub const CARD_HI: Color32 = Color32::from_rgb(26, 33, 44);
+pub const BORDER: Color32 = Color32::from_rgb(31, 38, 50);
+pub const BORDER_HI: Color32 = Color32::from_rgb(40, 48, 61);
+pub const TEXT: Color32 = Color32::from_rgb(230, 234, 242);
+pub const TEXT_2: Color32 = Color32::from_rgb(168, 177, 192);
+pub const MUTED: Color32 = Color32::from_rgb(112, 124, 143);
+/// Cyan accent for selection, focus and primary actions.
+pub const ACCENT: Color32 = Color32::from_rgb(91, 224, 245);
+/// Pink secondary accent for guides, live state and highlights.
+pub const ACCENT_2: Color32 = Color32::from_rgb(255, 90, 110);
+pub const VIOLET: Color32 = Color32::from_rgb(177, 140, 255);
+pub const GOOD: Color32 = Color32::from_rgb(69, 226, 155);
+pub const DANGER: Color32 = Color32::from_rgb(255, 90, 110);
+pub const WARN: Color32 = Color32::from_rgb(244, 179, 74);
+/// Dark text on accent fills.
+pub const ON_ACCENT: Color32 = Color32::from_rgb(5, 7, 10);
 
-const RADIUS: u8 = 8;
+const RADIUS: u8 = 6;
+/// Inter SemiBold, for headings and emphasis.
+pub const SEMIBOLD: &str = "semibold";
+
+/// Install Inter as the interface font, keeping egui's fonts as fallbacks
+/// for symbols Inter's Latin subset lacks.
+fn fonts(ctx: &egui::Context) {
+    use egui::{FontData, FontDefinitions, FontFamily};
+    use std::sync::Arc;
+    let mut fonts = FontDefinitions::default();
+    fonts.font_data.insert(
+        "Inter".into(),
+        Arc::new(FontData::from_static(include_bytes!(
+            "../fonts/Inter-Regular.ttf"
+        ))),
+    );
+    fonts.font_data.insert(
+        "Inter-SemiBold".into(),
+        Arc::new(FontData::from_static(include_bytes!(
+            "../fonts/Inter-SemiBold.ttf"
+        ))),
+    );
+    let fallback = fonts.families[&FontFamily::Proportional].clone();
+    fonts
+        .families
+        .get_mut(&FontFamily::Proportional)
+        .unwrap()
+        .insert(0, "Inter".into());
+    let mut semibold = vec!["Inter-SemiBold".to_owned()];
+    semibold.extend(fallback);
+    fonts
+        .families
+        .insert(FontFamily::Name(SEMIBOLD.into()), semibold);
+    ctx.set_fonts(fonts);
+}
+
+/// Inter SemiBold at `size`.
+pub fn bold(size: f32) -> FontId {
+    FontId::new(size, egui::FontFamily::Name(SEMIBOLD.into()))
+}
 
 pub fn apply(ctx: &egui::Context) {
+    fonts(ctx);
     ctx.set_theme(egui::Theme::Dark);
     ctx.all_styles_mut(|style| {
         use FontId as F;
         style.text_styles = [
-            (TextStyle::Heading, F::proportional(21.)),
-            (TextStyle::Body, F::proportional(14.5)),
-            (TextStyle::Button, F::proportional(14.)),
-            (TextStyle::Small, F::proportional(11.5)),
-            (TextStyle::Monospace, F::monospace(12.5)),
+            (TextStyle::Heading, bold(18.)),
+            (TextStyle::Body, F::proportional(13.)),
+            (TextStyle::Button, F::proportional(12.5)),
+            (TextStyle::Small, F::proportional(11.)),
+            (TextStyle::Monospace, F::monospace(11.5)),
         ]
         .into();
         let s = &mut style.spacing;
-        s.item_spacing = Vec2::new(8., 8.);
-        s.button_padding = Vec2::new(12., 6.);
-        s.interact_size = Vec2::new(40., 30.);
-        s.slider_width = 150.;
-        s.slider_rail_height = 6.;
-        s.combo_width = 180.;
-        s.indent = 14.;
+        s.item_spacing = Vec2::new(6., 6.);
+        s.button_padding = Vec2::new(10., 4.);
+        s.interact_size = Vec2::new(36., 26.);
+        s.slider_width = 140.;
+        s.slider_rail_height = 4.;
+        s.combo_width = 160.;
+        s.indent = 12.;
+        s.icon_width = 14.;
+        s.icon_width_inner = 8.;
         let v = &mut style.visuals;
         v.dark_mode = true;
         v.override_text_color = None;
         v.panel_fill = PANEL;
-        v.window_fill = CARD;
-        v.window_stroke = Stroke::new(1., BORDER);
-        v.window_corner_radius = CornerRadius::same(12);
-        v.menu_corner_radius = CornerRadius::same(10);
+        v.window_fill = PANEL;
+        v.window_stroke = Stroke::new(1., BORDER_HI);
+        v.window_corner_radius = CornerRadius::same(8);
+        v.menu_corner_radius = CornerRadius::same(8);
         v.window_shadow = Shadow {
-            offset: [0, 8],
-            blur: 24,
+            offset: [0, 10],
+            blur: 28,
             spread: 0,
-            color: Color32::from_black_alpha(140),
+            color: Color32::from_black_alpha(170),
         };
         v.popup_shadow = v.window_shadow;
-        v.extreme_bg_color = Color32::from_rgb(10, 15, 26);
+        v.extreme_bg_color = Color32::from_rgb(10, 13, 18);
         v.faint_bg_color = CARD;
         v.hyperlink_color = ACCENT;
         v.warn_fg_color = WARN;
@@ -62,34 +114,36 @@ pub fn apply(ctx: &egui::Context) {
         v.slider_trailing_fill = true;
         v.handle_shape = egui::style::HandleShape::Circle;
         v.collapsing_header_frame = false;
-        v.selection.bg_fill = ACCENT.linear_multiply(0.35);
-        v.selection.stroke = Stroke::new(1.5, ACCENT);
+        v.selection.bg_fill = ACCENT.linear_multiply(0.28);
+        v.selection.stroke = Stroke::new(1., ACCENT);
+        v.text_cursor.stroke = Stroke::new(1.5, ACCENT);
         let r = CornerRadius::same(RADIUS);
         let w = &mut v.widgets;
         w.noninteractive.bg_fill = CARD;
         w.noninteractive.weak_bg_fill = CARD;
         w.noninteractive.bg_stroke = Stroke::new(1., BORDER);
-        w.noninteractive.fg_stroke = Stroke::new(1., TEXT);
+        w.noninteractive.fg_stroke = Stroke::new(1., TEXT_2);
         w.noninteractive.corner_radius = r;
         w.inactive.bg_fill = CARD_HI;
-        w.inactive.weak_bg_fill = CARD_HI;
+        w.inactive.weak_bg_fill = CARD;
         w.inactive.bg_stroke = Stroke::new(1., BORDER);
         w.inactive.fg_stroke = Stroke::new(1., TEXT);
         w.inactive.corner_radius = r;
-        w.hovered.bg_fill = Color32::from_rgb(35, 48, 74);
-        w.hovered.weak_bg_fill = Color32::from_rgb(35, 48, 74);
-        w.hovered.bg_stroke = Stroke::new(1., ACCENT.linear_multiply(0.7));
-        w.hovered.fg_stroke = Stroke::new(1.5, Color32::WHITE);
+        w.hovered.bg_fill = BORDER_HI;
+        w.hovered.weak_bg_fill = CARD_HI;
+        w.hovered.bg_stroke = Stroke::new(1., BORDER_HI);
+        w.hovered.fg_stroke = Stroke::new(1., Color32::WHITE);
         w.hovered.corner_radius = r;
-        w.hovered.expansion = 1.;
-        w.active.bg_fill = ACCENT.linear_multiply(0.45);
-        w.active.weak_bg_fill = ACCENT.linear_multiply(0.45);
+        w.hovered.expansion = 0.;
+        w.active.bg_fill = ACCENT.linear_multiply(0.3);
+        w.active.weak_bg_fill = ACCENT.linear_multiply(0.3);
         w.active.bg_stroke = Stroke::new(1., ACCENT);
-        w.active.fg_stroke = Stroke::new(1.5, Color32::WHITE);
+        w.active.fg_stroke = Stroke::new(1., Color32::WHITE);
         w.active.corner_radius = r;
+        w.active.expansion = 0.;
         w.open.bg_fill = CARD_HI;
         w.open.weak_bg_fill = CARD_HI;
-        w.open.bg_stroke = Stroke::new(1., ACCENT.linear_multiply(0.7));
+        w.open.bg_stroke = Stroke::new(1., ACCENT.linear_multiply(0.6));
         w.open.fg_stroke = Stroke::new(1., TEXT);
         w.open.corner_radius = r;
     });
@@ -97,22 +151,16 @@ pub fn apply(ctx: &egui::Context) {
 
 /// Frame for the side and top panels.
 pub fn panel_frame() -> Frame {
-    Frame::new().fill(PANEL).inner_margin(Margin::same(14))
+    Frame::new().fill(PANEL).inner_margin(Margin::same(12))
 }
 
 /// Raised, rounded content card.
 pub fn card<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     Frame::new()
-        .fill(CARD)
+        .fill(PANEL)
         .stroke(Stroke::new(1., BORDER))
-        .corner_radius(CornerRadius::same(14))
-        .inner_margin(Margin::same(14))
-        .shadow(Shadow {
-            offset: [0, 4],
-            blur: 16,
-            spread: 0,
-            color: Color32::from_black_alpha(90),
-        })
+        .corner_radius(CornerRadius::same(8))
+        .inner_margin(Margin::same(12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             add(ui)
@@ -125,13 +173,13 @@ pub fn section(ui: &mut Ui, title: &str, note: Option<String>) {
     ui.horizontal(|ui| {
         ui.label(
             RichText::new(title.to_uppercase())
-                .size(11.5)
-                .strong()
+                .font(bold(10.5))
+                .extra_letter_spacing(0.6)
                 .color(MUTED),
         );
         if let Some(note) = note {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(RichText::new(note).size(11.5).color(MUTED));
+                ui.label(RichText::new(note).size(10.5).color(MUTED));
             });
         }
     });
@@ -140,7 +188,7 @@ pub fn section(ui: &mut Ui, title: &str, note: Option<String>) {
 /// Filled accent button for the main action in a group.
 pub fn primary(ui: &mut Ui, text: &str) -> Response {
     ui.add(
-        egui::Button::new(RichText::new(text).strong().color(BG))
+        egui::Button::new(RichText::new(text).font(bold(12.5)).color(ON_ACCENT))
             .fill(ACCENT)
             .stroke(Stroke::NONE)
             .corner_radius(CornerRadius::same(RADIUS)),
@@ -152,8 +200,8 @@ pub fn danger(ui: &mut Ui, enabled: bool, text: &str) -> Response {
     ui.add_enabled(
         enabled,
         egui::Button::new(RichText::new(text).color(DANGER))
-            .fill(DANGER.linear_multiply(0.08))
-            .stroke(Stroke::new(1., DANGER.linear_multiply(0.6)))
+            .fill(DANGER.linear_multiply(0.06))
+            .stroke(Stroke::new(1., DANGER.linear_multiply(0.45)))
             .corner_radius(CornerRadius::same(RADIUS)),
     )
 }
@@ -162,22 +210,21 @@ pub fn danger(ui: &mut Ui, enabled: bool, text: &str) -> Response {
 pub fn pill(ui: &mut Ui, text: &str, color: Color32) -> Response {
     let galley = ui
         .painter()
-        .layout_no_wrap(text.to_owned(), FontId::proportional(12.5), TEXT);
-    let size = Vec2::new(galley.size().x + 30., 24.);
+        .layout_no_wrap(text.to_owned(), FontId::proportional(11.5), TEXT);
+    let size = Vec2::new(galley.size().x + 24., 20.);
     let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
     let p = ui.painter();
     p.rect(
         rect,
-        CornerRadius::same(12),
-        color.linear_multiply(0.12),
-        Stroke::new(1., color.linear_multiply(0.55)),
+        CornerRadius::same(10),
+        color.linear_multiply(0.1),
+        Stroke::new(1., color.linear_multiply(0.35)),
         egui::StrokeKind::Inside,
     );
-    let dot = Pos2::new(rect.left() + 12., rect.center().y);
-    p.circle_filled(dot, 7., color.linear_multiply(0.25));
-    p.circle_filled(dot, 3.5, color);
+    let dot = Pos2::new(rect.left() + 10., rect.center().y);
+    p.circle_filled(dot, 3., color);
     p.galley(
-        Pos2::new(rect.left() + 22., rect.center().y - galley.size().y / 2.),
+        Pos2::new(rect.left() + 18., rect.center().y - galley.size().y / 2.),
         galley,
         TEXT,
     );
@@ -187,20 +234,21 @@ pub fn pill(ui: &mut Ui, text: &str, color: Color32) -> Response {
 /// Compact tile showing a live value under a muted caption.
 pub fn stat(ui: &mut Ui, caption: &str, value: String, color: Color32, width: f32) {
     Frame::new()
-        .fill(CARD_HI)
+        .fill(CARD)
         .stroke(Stroke::new(1., BORDER))
-        .corner_radius(CornerRadius::same(10))
-        .inner_margin(Margin::symmetric(12, 8))
+        .corner_radius(CornerRadius::same(6))
+        .inner_margin(Margin::symmetric(10, 6))
         .show(ui, |ui| {
             ui.set_width(width);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 2.;
                 ui.label(
                     RichText::new(caption.to_uppercase())
-                        .size(10.5)
+                        .font(bold(9.5))
+                        .extra_letter_spacing(0.6)
                         .color(MUTED),
                 );
-                ui.label(RichText::new(value).size(20.).strong().color(color));
+                ui.label(RichText::new(value).font(bold(18.)).color(color));
             });
         });
 }
@@ -253,14 +301,14 @@ pub fn glow(
     painter.add(egui::Shape::mesh(mesh));
 }
 
-/// App logo: a knob with a teal-to-violet indicator arc.
+/// App logo: a knob with a cyan-to-pink indicator arc.
 pub fn logo(ui: &mut Ui, size: f32) {
     let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), Sense::hover());
     let p = ui.painter();
     let c = rect.center();
     let r = size * 0.42;
-    p.circle_filled(c, r, CARD_HI);
-    p.circle_stroke(c, r, Stroke::new(1., BORDER));
+    p.circle_filled(c, r, CARD);
+    p.circle_stroke(c, r, Stroke::new(1., BORDER_HI));
     let steps = 24;
     let start = std::f32::consts::PI * 0.75;
     let sweep = std::f32::consts::PI * 1.5;
