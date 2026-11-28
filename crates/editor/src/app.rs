@@ -199,11 +199,10 @@ impl Editor {
                     theme::logo(ui, 30.);
                     ui.label(
                         RichText::new("SmartKnob")
-                            .size(20.)
-                            .strong()
+                            .font(theme::bold(16.))
                             .color(theme::TEXT),
                     );
-                    ui.label(RichText::new("Studio").size(20.).color(theme::ACCENT));
+                    ui.label(RichText::new("Studio").size(16.).color(theme::ACCENT));
                     ui.add_space(18.);
                     if ui.button("New").clicked() {
                         self.project = Project::default();
@@ -258,7 +257,7 @@ impl Editor {
                     }
                     if self.live_active {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            theme::pill(ui, "Live on device", theme::ACCENT);
+                            theme::pill(ui, "Live on device", theme::GOOD);
                         });
                     }
                 });
@@ -478,7 +477,7 @@ impl Editor {
                     ui.add_space(6.);
                     theme::card(ui, |ui| {
                         egui::CollapsingHeader::new(
-                            RichText::new("Motor feedback").strong().color(theme::TEXT),
+                            RichText::new("Motor feedback").font(theme::bold(13.)).color(theme::TEXT),
                         )
                         .default_open(true)
                         .show(ui, |ui| {
@@ -595,7 +594,7 @@ impl Editor {
                     ui.add_space(6.);
                     theme::card(ui, |ui| {
                         egui::CollapsingHeader::new(
-                            RichText::new("72-LED ring").strong().color(theme::TEXT),
+                            RichText::new("72-LED ring").font(theme::bold(13.)).color(theme::TEXT),
                         )
                         .show(ui, |ui| {
                             let l = &mut v.leds;
@@ -737,7 +736,7 @@ impl Editor {
         let connected = super::browser::connected();
         ui.horizontal_wrapped(|ui| {
             if connected {
-                theme::pill(ui, "Connected", theme::ACCENT);
+                theme::pill(ui, "Connected", theme::GOOD);
             } else {
                 theme::pill(ui, "Not connected", theme::MUTED);
             }
@@ -809,17 +808,17 @@ impl Editor {
             let faults = state[3] as u8;
             ui.horizontal_wrapped(|ui| {
                 let (text, color) = match state[4] as u8 {
-                    2 => ("Calibrated", theme::ACCENT),
+                    2 => ("Calibrated", theme::GOOD),
                     1 => ("Calibrating…", theme::WARN),
                     _ => ("Not calibrated", theme::MUTED),
                 };
                 theme::pill(ui, text, color);
                 if faults == 0 {
-                    theme::pill(ui, "No faults", theme::ACCENT);
+                    theme::pill(ui, "No faults", theme::GOOD);
                 } else {
                     theme::pill(ui, &format!("Faults {faults}"), theme::DANGER);
                 }
-                theme::pill(ui, &format!("Loop {:.0} µs", state[6]), theme::ACCENT_2);
+                theme::pill(ui, &format!("Loop {:.0} µs", state[6]), theme::VIOLET);
             });
             if faults & 1 != 0 {
                 ui.label(
@@ -898,7 +897,7 @@ impl Editor {
             .show(root, |ui| {
                 let v = &self.project.views[self.view];
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(&v.name).size(24.).strong().color(theme::TEXT));
+                    ui.label(RichText::new(&v.name).font(theme::bold(20.)).color(theme::TEXT));
                     theme::pill(ui, &mode_summary(&v.haptics), theme::ACCENT_2);
                 });
                 ui.label(
@@ -1161,7 +1160,7 @@ impl Editor {
                                 ui,
                                 "Motor request",
                                 format!("{:+.2} V", self.voltage),
-                                theme::ACCENT_2,
+                                theme::VIOLET,
                                 w,
                             );
                         });
