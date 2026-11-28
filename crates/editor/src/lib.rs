@@ -1,4 +1,5 @@
 mod app;
+mod icons;
 mod theme;
 pub use app::Editor;
 

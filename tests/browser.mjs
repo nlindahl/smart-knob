@@ -16,9 +16,9 @@ try {
   await page.waitForFunction(() => !document.querySelector('#loading'));
   await page.waitForTimeout(300);
   const project = () => page.evaluate(() => JSON.parse(localStorage.getItem('smartknob.project.v1')));
-  // Edit a numeric widget by dragging it on the canvas.
-  await page.mouse.move(661,408); await page.mouse.down();
-  await page.mouse.move(701,433,{steps:12}); await page.mouse.up();
+  // Edit a numeric widget by dragging it on the design canvas.
+  await page.mouse.move(701,578); await page.mouse.down();
+  await page.mouse.move(741,603,{steps:12}); await page.mouse.up();
   await page.waitForTimeout(300);
   let p = await project();
   assert(p.views[0].widgets[2].x > 45, 'Dragging did not move the widget');
@@ -30,8 +30,8 @@ try {
   assert.equal((await project()).views[0].widgets[2].x,45);
   await page.keyboard.press('Control+y'); await page.waitForTimeout(200);
   assert.equal((await project()).views[0].widgets[2].x,moved);
-  // Add a view and verify browser persistence survives a reload.
-  await page.mouse.click(40,424); await page.waitForTimeout(200);
+  // Add a screen from the Layers panel and verify persistence across a reload.
+  await page.mouse.click(227,69); await page.waitForTimeout(200);
   assert.equal((await project()).views.length,7);
   await page.reload(); await page.waitForFunction(() => !document.querySelector('#loading'));
   assert.equal((await project()).views.length,7);
