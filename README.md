@@ -43,12 +43,14 @@ python3 scripts/serve.py
 
 Open **http://localhost:8080**. The editor is laid out like a design tool:
 
-- **Toolbar**: the project menu (new, import/export JSON, export bundle), drawing tools in the centre, undo/redo, **▶ Simulate**, the device status chip, and the zoom level.
+- **Toolbar**: the project menu (new, import/export JSON, export bundle), drawing tools in the centre, history, undo/redo, **▶ Simulate**, the device status chip, and the zoom level.
 - **Layers** (left): each screen (view) with its widgets listed front-most first. Click to select; right-click for start screen, duplicate, reorder, copy, and delete.
 - **Canvas** (centre): the 240 × 240 display at up to 1200% with rulers, the LVGL render, selection handles, and pink smart guides that snap to the display's edges and centre and to other widgets. A pixel grid appears from 600%.
 - **Inspector** (right): **Design** (size, position, alignment, color, text, stacking), **Events** (what short and long presses open), **Knob** (motor feedback and LED ring), and **Device** (USB).
 
 The **Knob** tab plots the torque the knob will produce while turning, computed by the firmware's own haptics code, so the effect of strength, snap, click and end stops is visible before you feel it. **▶ Simulate** replaces the canvas with the knob: drag around the bezel or scroll to turn, click the display to press, and right-click for a long press. Projects are saved in browser local storage; export JSON for a portable backup.
+
+The **History** button (clock) opens the session's actions, each labelled ("Moved Value 3", "Changed motor feedback on “Bounded”"); click one to return to the project as it was right after it. Quick repeats such as a slider drag count as one action. Named **checkpoints** are saved in the browser alongside the project and survive reloads; restoring one is itself undoable.
 
 | Shortcut | Action |
 |---|---|

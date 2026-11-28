@@ -4,6 +4,7 @@ use egui::{Align, Color32, Layout, RichText, UiBuilder, Vec2, vec2};
 use view_model::{MAX_VIEWS, MAX_WIDGETS, Project, View, Widget, WidgetKind};
 
 mod canvas;
+mod history;
 mod inspector;
 mod layers;
 mod sim;
@@ -58,8 +59,8 @@ pub struct Editor {
     pub project: Project,
     view: usize,
     selected: Option<usize>,
-    undo: Vec<Project>,
-    redo: Vec<Project>,
+    undo: Vec<history::Entry>,
+    redo: Vec<history::Entry>,
     angle_deg: f32,
     position: i32,
     sub: f32,
@@ -92,6 +93,12 @@ pub struct Editor {
     press_snapshot: Option<Project>,
     /// A gesture just committed its own undo step this frame.
     committed: bool,
+    /// Session time in seconds, for history timestamps.
+    now: f64,
+    /// The history panel replaces the inspector.
+    show_history: bool,
+    checkpoints: Vec<history::Checkpoint>,
+    checkpoint_name: String,
     /// Mirror edits to the connected device and follow its state.
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     live: bool,
@@ -144,6 +151,10 @@ impl Default for Editor {
             guides: vec![],
             press_snapshot: None,
             committed: false,
+            now: 0.,
+            show_history: false,
+            checkpoints: vec![],
+            checkpoint_name: String::new(),
             live: true,
             live_active: false,
             device_view: 0,
@@ -165,32 +176,8 @@ impl Editor {
             app.saved = json;
         }
         app.detent_text = detent_text(&app.project.views[0]);
+        app.load_checkpoints();
         app
-    }
-    fn checkpoint(&mut self, old: Project) {
-        if old != self.project {
-            if self.undo.len() >= 100 {
-                self.undo.remove(0);
-            }
-            self.undo.push(old);
-            self.redo.clear();
-        }
-    }
-    fn undo(&mut self) -> bool {
-        let Some(p) = self.undo.pop() else {
-            return false;
-        };
-        self.redo.push(std::mem::replace(&mut self.project, p));
-        self.reset_selection();
-        true
-    }
-    fn redo(&mut self) -> bool {
-        let Some(p) = self.redo.pop() else {
-            return false;
-        };
-        self.undo.push(std::mem::replace(&mut self.project, p));
-        self.reset_selection();
-        true
     }
     fn say(&mut self, ctx: &egui::Context, text: impl Into<String>) {
         self.message = text.into();
@@ -460,7 +447,8 @@ impl Editor {
     }
     pub fn ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
-        let ms = (ctx.input(|i| i.time) * 1000.) as u32;
+        self.now = ctx.input(|i| i.time);
+        let ms = (self.now * 1000.) as u32;
         ctx.request_repaint_after(std::time::Duration::from_millis(33));
         #[cfg(target_arch = "wasm32")]
         {
@@ -474,7 +462,7 @@ impl Editor {
                     }) {
                     Ok(p) => {
                         let old = std::mem::replace(&mut self.project, p);
-                        self.checkpoint(old);
+                        self.record(old, false);
                         self.reset_selection();
                         self.say(&ctx, "Project imported");
                     }
@@ -504,7 +492,13 @@ impl Editor {
             .exact_size(312.)
             .resizable(false)
             .frame(egui::Frame::new().fill(theme::PANEL))
-            .show(root, |ui| self.inspector(ui));
+            .show(root, |ui| {
+                if self.show_history {
+                    self.history_panel(ui);
+                } else {
+                    self.inspector(ui);
+                }
+            });
         if self.simulate {
             self.simulator(root, ms);
         } else {
@@ -526,7 +520,7 @@ impl Editor {
         }
         let committed = std::mem::take(&mut self.committed);
         if !history_action && !committed && self.gesture.is_none() {
-            self.checkpoint(before);
+            self.record(before, true);
         }
         if let Ok(json) = serde_json::to_string(&self.project)
             && json != self.saved
@@ -689,6 +683,11 @@ impl Editor {
                 if undo.clicked() {
                     history |= self.undo();
                 }
+                let open = self.show_history;
+                if icons::button(ui, Icon::History, open, true, "History and checkpoints").clicked()
+                {
+                    self.show_history = !open;
+                }
             },
         );
         history
@@ -775,8 +774,9 @@ mod tests {
         let mut e = Editor::default();
         let before = e.project.clone();
         e.project.views[0].name = "Edited".into();
-        e.checkpoint(before.clone());
-        assert_eq!(e.undo[0], before);
+        e.record(before.clone(), false);
+        assert_eq!(e.undo[0].project, before);
+        assert_eq!(e.undo[0].label, "Renamed screen to “Edited”");
         e.navigate(false, 100);
         assert_eq!(e.view, 1);
         e.navigate(true, 200);
@@ -824,8 +824,9 @@ mod tests {
     fn ui_can_render_without_browser() {
         let ctx = egui::Context::default();
         let mut e = Editor::new(&ctx);
-        for simulate in [false, true] {
+        for (simulate, history) in [(false, false), (true, true)] {
             e.simulate = simulate;
+            e.show_history = history;
             for tab in [Tab::Design, Tab::Events, Tab::Knob, Tab::Device] {
                 e.tab = tab;
                 e.selected = Some(0);
