@@ -20,22 +20,34 @@ await fs.mkdir(output, { recursive: true });
 try {
   await page.goto(base);
   await page.waitForFunction(() => !document.querySelector('#loading'));
-  // Put the rotation slider at a nonzero value so its bindings are visible.
-  await page.mouse.click(815, 702); // Rotation value box.
-  await page.keyboard.press('Control+a');
-  await page.keyboard.type('144');
-  await page.keyboard.press('Enter');
+  // Design canvas with the Value widget selected, so rulers and handles show.
+  await page.mouse.click(701, 578);
+  await page.mouse.move(820, 700);
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(output, 'editor-overview.png') });
 
-  await page.mouse.click(100, 287); // Bounded view; motor feedback is open by default.
-  await page.waitForTimeout(350);
+  await page.mouse.click(100, 321); // Bounded screen in Layers.
+  await page.mouse.click(1320, 71); // Knob tab: motor feedback and torque plot.
+  await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(output, 'editor-motor-feedback.png') });
-  await page.mouse.click(1180, 312); // Collapse motor feedback.
-  await page.waitForTimeout(350); // Wait for collapse animation before locating LEDs.
-  await page.mouse.click(1170, 384); // Open the LED ring card.
-  await page.waitForTimeout(350);
-  await page.screenshot({ path: path.join(output, 'editor-led-ring.png') });
+  await page.mouse.click(1248, 71); // Events tab: short and long press targets.
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(output, 'editor-events.png') });
+
+  await page.mouse.click(190, 71); // Assets tab.
+  await page.mouse.click(1131, 22); // History panel.
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(output, 'editor-assets-history.png') });
+  await page.mouse.click(1131, 22);
+  await page.mouse.click(69, 71); // Back to Layers.
+
+  await page.mouse.click(1260, 22); // Simulator.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.mouse.move(700, 40);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(output, 'editor-simulator.png') });
+  await page.keyboard.press('Escape');
 
   const bundle = [...await fs.readFile(path.join(root, 'web/capture-demo.skv'))];
   const names = ['Free spin', 'Fine detents', 'Coarse detents', 'Bounded', 'Magnetic', 'Switch'];
@@ -92,7 +104,7 @@ try {
     await fs.writeFile(path.join(output, `view-${i + 1}.png`), Buffer.from(views[i].screen.split(',')[1], 'base64'));
   }
   if (errors.length) throw new Error(errors.join('\n'));
-  console.log(`Captured 3 editor screenshots, 6 LVGL screens, and the SmartKnob mockup in ${output}`);
+  console.log(`Captured 5 editor screenshots, 6 LVGL screens, and the SmartKnob mockup in ${output}`);
 } finally {
   await browser.close();
 }

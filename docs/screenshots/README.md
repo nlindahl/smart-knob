@@ -1,18 +1,28 @@
 # Editor screenshots and SmartKnob view previews
 
-Captured on 2026-11-26 from the actual Rust/WASM editor and LVGL renderer (restyled editor). No physical SmartKnob was connected. The hardware mockup uses actual display pixels and ring positions/colors from the firmware's renderer; the housing and LED glow are illustrative. Physical brightness and display color quantization will differ.
+Captured on 2026-11-28 from the actual Rust/WASM editor and LVGL renderer (design-tool editor). No physical SmartKnob was connected. The hardware mockup uses actual display pixels and ring positions/colors from the firmware's renderer; the housing and LED glow are illustrative. Physical brightness and display color quantization will differ.
 
 ## Editor overview
 
-![Rust browser editor showing the live display and ring preview](editor-overview.png)
+Design canvas with rulers, the selected widget's handles, the Layers tree, and the Design inspector.
 
-## Motor feedback settings
+![Browser editor with Layers, the zoomable design canvas, and the inspector](editor-overview.png)
 
-![Bounded view with motor spacing, strength, end stops, snap threshold, damping, and position bounds](editor-motor-feedback.png)
+## Motor feedback and LED ring
 
-## LED ring settings
+![Knob tab for a bounded view with motor spacing, strength, end stops, snap, damping, click, the torque plot, bounds, and LED ring settings](editor-motor-feedback.png)
 
-![LED ring inspector with brightness, main and accent colors, offset, direction, and flash behavior](editor-led-ring.png)
+## Events
+
+![Events tab with the screens opened by short and long presses](editor-events.png)
+
+## Assets and history
+
+![Assets tab with built-in components, project colors and fonts, beside the History panel with checkpoints and session actions](editor-assets-history.png)
+
+## Simulator
+
+![Simulator with the knob mockup, LED ring, press targets, rotation controls and live readouts](editor-simulator.png)
 
 ## SmartKnob display mockup
 
