@@ -1,3 +1,4 @@
+mod lvgl;
 pub mod protocol;
 use serde::{Deserialize, Serialize};
 

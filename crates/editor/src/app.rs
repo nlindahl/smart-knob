@@ -735,6 +735,19 @@ impl Editor {
                 Err(e) => self.say(ui.ctx(), e),
             }
         }
+        let code = ui.button("Export LVGL C code (.c)").on_hover_text(
+            "Standalone LVGL 9 source for every screen, for use outside this firmware",
+        );
+        if code.clicked() {
+            match self.project.lvgl_c() {
+                Ok(_c) => {
+                    #[cfg(target_arch = "wasm32")]
+                    super::browser::download("smartknob_ui.c", _c.as_bytes(), "text/x-csrc");
+                    self.say(ui.ctx(), "LVGL C code exported");
+                }
+                Err(e) => self.say(ui.ctx(), e),
+            }
+        }
         ui.separator();
         ui.label(
             RichText::new("Saved automatically in this browser. Export a file for backup.")
