@@ -149,11 +149,6 @@ pub fn apply(ctx: &egui::Context) {
     });
 }
 
-/// Frame for the side and top panels.
-pub fn panel_frame() -> Frame {
-    Frame::new().fill(PANEL).inner_margin(Margin::same(12))
-}
-
 /// Raised, rounded content card.
 pub fn card<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     Frame::new()
@@ -253,18 +248,6 @@ pub fn stat(ui: &mut Ui, caption: &str, value: String, color: Color32, width: f3
         });
 }
 
-/// Horizontal two-color gradient fill.
-pub fn gradient(painter: &egui::Painter, rect: Rect, left: Color32, right: Color32) {
-    let mut mesh = Mesh::default();
-    mesh.colored_vertex(rect.left_top(), left);
-    mesh.colored_vertex(rect.right_top(), right);
-    mesh.colored_vertex(rect.left_bottom(), left);
-    mesh.colored_vertex(rect.right_bottom(), right);
-    mesh.add_triangle(0, 1, 2);
-    mesh.add_triangle(1, 2, 3);
-    painter.add(egui::Shape::mesh(mesh));
-}
-
 /// Soft radial glow: a ring mesh fading from `alpha` at `inner` to
 /// transparent at `outer`, so it blends smoothly into the background.
 pub fn glow(
@@ -332,4 +315,91 @@ pub fn logo(ui: &mut Ui, size: f32) {
 pub fn lerp(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// Full-width segmented tab strip. Returns true when the selection changed.
+pub fn tabs<T: PartialEq + Copy>(ui: &mut Ui, current: &mut T, items: &[(T, &str)]) -> bool {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.), Sense::hover());
+    let p = ui.painter().clone();
+    p.rect(
+        rect,
+        CornerRadius::same(7),
+        BG,
+        Stroke::new(1., BORDER),
+        egui::StrokeKind::Inside,
+    );
+    let w = (rect.width() - 6.) / items.len() as f32;
+    let mut changed = false;
+    for (n, (value, label)) in items.iter().enumerate() {
+        let r = Rect::from_min_size(
+            rect.min + Vec2::new(3. + w * n as f32, 3.),
+            Vec2::new(w, rect.height() - 6.),
+        );
+        let response = ui
+            .interact(r, ui.id().with(("tab", *label)), Sense::click())
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        let active = *current == *value;
+        if active {
+            p.rect_filled(r, CornerRadius::same(5), CARD_HI);
+        } else if response.hovered() {
+            p.rect_filled(r, CornerRadius::same(5), CARD);
+        }
+        p.text(
+            r.center(),
+            egui::Align2::CENTER_CENTER,
+            label.to_uppercase(),
+            bold(10.),
+            if active { TEXT } else { MUTED },
+        );
+        if response.clicked() && !active {
+            *current = *value;
+            changed = true;
+        }
+    }
+    changed
+}
+
+/// Property row: a muted label in a fixed column, then the editor.
+pub fn row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(84., 24.), Sense::hover());
+        ui.painter().text(
+            rect.left_center(),
+            egui::Align2::LEFT_CENTER,
+            label,
+            FontId::proportional(12.),
+            TEXT_2,
+        );
+        add(ui)
+    })
+    .inner
+}
+
+/// Hairline separator spanning the panel.
+pub fn divider(ui: &mut Ui) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 9.), Sense::hover());
+    ui.painter().hline(
+        (rect.left() - 12.)..=(rect.right() + 12.),
+        rect.center().y,
+        Stroke::new(1., BORDER),
+    );
+}
+
+/// Color swatch button with its hex code.
+pub fn color_field(ui: &mut Ui, c: &mut u32) -> Response {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().interact_size = Vec2::new(24., 22.);
+        let mut rgb = [(*c >> 16) as u8, (*c >> 8) as u8, *c as u8];
+        let response = ui.color_edit_button_srgb(&mut rgb);
+        if response.changed() {
+            *c = (u32::from(rgb[0]) << 16) | (u32::from(rgb[1]) << 8) | u32::from(rgb[2]);
+        }
+        ui.label(
+            RichText::new(format!("#{:06X}", *c))
+                .monospace()
+                .color(TEXT_2),
+        );
+        response
+    })
+    .inner
 }

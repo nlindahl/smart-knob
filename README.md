@@ -20,7 +20,7 @@ and localhost, which use separate browser storage origins.
 ### Install firmware from your browser
 
 Open the hosted [firmware installer](https://nlindahl.github.io/smart-knob/install.html),
-or click **Install firmware** in the editor's Device panel. Use desktop Chrome/Edge
+or click **Install firmware** on the editor's **Device** tab. Use desktop Chrome/Edge
 and a USB data cable. The installer shows the exact source revision and verifies
 the firmware's SHA-256 before enabling installation. The editor releases its USB
 port before navigating to the installer; close other editor tabs and serial monitors.
@@ -41,11 +41,31 @@ The delivery archive includes `web/pkg`, `web/preview.js`, and `web/preview.wasm
 python3 scripts/serve.py
 ```
 
-Open **http://localhost:8080**. Create or duplicate views, drag widgets on the circular canvas, edit properties, and configure motor feedback and LEDs. The Motor feedback card plots the torque the knob will produce while turning, computed by the firmware's own haptics code, so the effect of strength, snap, click and end stops is visible before you feel it. Projects are saved in browser local storage; export JSON for a portable backup. Undo/redo buttons and Ctrl/Cmd+Z and Ctrl/Cmd+Y are available.
+Open **http://localhost:8080**. The editor is laid out like a design tool:
+
+- **Toolbar**: the project menu (new, import/export JSON, export bundle), drawing tools in the centre, undo/redo, **▶ Simulate**, the device status chip, and the zoom level.
+- **Layers** (left): each screen (view) with its widgets listed front-most first. Click to select; right-click for start screen, duplicate, reorder, copy, and delete.
+- **Canvas** (centre): the 240 × 240 display at up to 1200% with rulers, the LVGL render, selection handles, and pink smart guides that snap to the display's edges and centre and to other widgets. A pixel grid appears from 600%.
+- **Inspector** (right): **Design** (size, position, alignment, color, text, stacking), **Events** (what short and long presses open), **Knob** (motor feedback and LED ring), and **Device** (USB).
+
+The **Knob** tab plots the torque the knob will produce while turning, computed by the firmware's own haptics code, so the effect of strength, snap, click and end stops is visible before you feel it. **▶ Simulate** replaces the canvas with the knob: drag around the bezel or scroll to turn, click the display to press, and right-click for a long press. Projects are saved in browser local storage; export JSON for a portable backup.
+
+| Shortcut | Action |
+|---|---|
+| V / H | Select / pan tool (or hold Space, or drag with the middle button) |
+| T, N, A, B, R, O | Place a label, value, arc, bar, rectangle, or circle; Shift-click keeps the tool |
+| Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y | Undo, redo |
+| Arrows, Shift+arrows | Nudge the selected widget by 1 or 10 px |
+| Ctrl/Cmd+C, V, D | Copy, paste, duplicate |
+| Ctrl/Cmd+], Ctrl/Cmd+[ | Bring forward, send backward |
+| Delete or Backspace, Esc | Delete the widget, clear the selection |
+| Ctrl/Cmd+wheel, + / −, 0 | Zoom at the pointer, zoom, zoom to fit; the wheel pans |
+| Alt while dragging | Move or resize without snapping |
+| P | Toggle the simulator; in it, arrows turn by a detent, Enter presses, Shift+Enter long-presses |
 
 The preview runs **the same C LVGL renderer and haptic/LED algorithms as firmware**, compiled with Emscripten. Its simulation shows positions and requested voltage; physical feedback is tested on a connected knob. Firmware renders RGB565; the browser renders XRGB8888, so color quantization differs slightly.
 
-Use **Connect USB** in a browser with Web Serial (desktop Chrome/Edge, or Firefox where enabled) on localhost or HTTPS. **Live sync** is on by default: about 250 ms after an edit settles, the project is sent to the knob's RAM, and picking a view in the editor shows it on the knob. In the other direction, turning the knob drives the preview's position and motor readout at 10 Hz, and pressing it to change view switches the editor too. On connect, the editor's project replaces what is running (RAM only; a reboot restores the saved project). **Save to device** persists it through reboot. With live sync off, **Test views** and **Show selected view** do the same manually. You can also calibrate, tare, stop, and enable the motor. Other browsers can edit and export files; use `knobctl` for USB when Web Serial is unavailable.
+Use **Connect USB** in a browser with Web Serial (desktop Chrome/Edge, or Firefox where enabled) on localhost or HTTPS. **Live sync** is on by default: about 250 ms after an edit settles, the project is sent to the knob's RAM, and picking a view in the editor shows it on the knob. In the other direction, turning the knob drives the preview's position and motor readout at 10 Hz, and pressing it to change view switches the editor too. On connect, the editor's project replaces what is running (RAM only; a reboot restores the saved project). **Save to device** persists it through reboot. With live sync off, **Test views** and **Show selected view** do the same manually. These controls are on the **Device** tab, which also calibrates, tares, stops, and enables the motor. Other browsers can edit and export files; use `knobctl` for USB when Web Serial is unavailable.
 
 ## Included behavior
 
